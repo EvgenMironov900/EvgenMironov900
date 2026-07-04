@@ -130,7 +130,6 @@
             height: auto;
             aspect-ratio: 1 / 1;
             border-radius: 16px;
-            border: 3px solid #00d4ff;
             box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
             cursor: pointer;
             background: white;
@@ -146,7 +145,6 @@
             height: 70px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #00d4ff;
             display: none;
         }
         #status {
@@ -184,7 +182,7 @@
                 padding: 8px 16px;
                 min-width: 100px;
             }
-            #qrCanvas { max-width: 100%; border-width: 3px; }
+            #qrCanvas { max-width: 100%; }
         }
         @media (max-width: 480px) {
             .controls input[type="file"] {
@@ -201,7 +199,7 @@
 
         <div class="controls">
             <div class="input-group">
-                <label for="githubLink">🔗 Ссылка на ваш профиль</label>
+                <label for="githubLink">🔗 Ссылка</label>
                 <input type="text" id="githubLink" placeholder="https://ваш-сайт.ру" value="https://github.com/EvgenMironov900">
             </div>
             <input type="file" id="photoInput" accept="image/*">
@@ -210,8 +208,8 @@
 
         <div class="slider-container">
             <span>🧩 Размер фото:</span>
-            <input type="range" id="sizeSlider" min="15" max="35" value="18" step="0.5">
-            <span id="sizeLabel">18%</span>
+            <input type="range" id="sizeSlider" min="20" max="50" value="30" step="0.5">
+            <span id="sizeLabel">30%</span>
         </div>
 
         <div id="output">
@@ -225,7 +223,7 @@
     <script>
         // === ДАННЫЕ ===
         var userPhoto = null;
-        var currentPhotoSize = 18;
+        var currentPhotoSize = 30;
         var isQRReady = false;
 
         // === ЭЛЕМЕНТЫ DOM ===
@@ -290,17 +288,20 @@
 
             var currentUrl = document.getElementById('githubLink').value.trim();
 
+            // --- НОВАЯ ПРОВЕРКА НА ПУСТУЮ ССЫЛКУ (ЗАПРЕЩАЮЩАЯ) ---
             if (!currentUrl || currentUrl === 'https://ваш-сайт.ру' || currentUrl === 'https://ваш-сайт.ру/') {
-                errorEl.textContent = '⚠️ Введи корректную ссылку!';
+                alert('⚠️ Ошибка: Введите ссылку в поле "Ссылка"');
+                errorEl.textContent = '⚠️ Ссылка не введена!';
                 return;
             }
 
+            // --- СУЩЕСТВУЮЩАЯ ПРОВЕРКА НА ССЫЛКУ ПО УМОЛЧАНИЮ ---
             if (currentUrl === defaultUrl) {
                 var userConfirmed = confirm(
                     '❗ Вы используете пример ссылки. Вы уверены, что хотите создать QR-код с этой ссылкой?'
-                    );
+                );
                 if (!userConfirmed) {
-                    setUIState('info', '⏸️ Генерация отменена. Укажите свою ссылку.');
+                    setUIState('info', '⏸️ Генерация отменена.');
                     errorEl.textContent = '';
                     return;
                 }
@@ -309,8 +310,9 @@
             setUIState('waiting', '⏳ Генерация QR-кода...');
             errorEl.textContent = '';
 
+            // --- БЕЛАЯ РАМКА ВОКРУГ QR-КОДА (margin=4) ---
             var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=1600x1600&data=' + encodeURIComponent(currentUrl) +
-                '&bgcolor=ffffff&color=000000&margin=0&format=png';
+                '&bgcolor=ffffff&color=000000&margin=4&format=png&ecc=H';
 
             var qrImage = new Image();
             qrImage.crossOrigin = 'anonymous';
@@ -324,13 +326,15 @@
                     var photoSize = size * (currentPhotoSize / 100);
                     var radius = photoSize / 2;
 
+                    // --- БЕЛАЯ РАМКА ВОКРУГ ФОТО (10px) ---
                     ctx.save();
                     ctx.beginPath();
-                    ctx.arc(centerX, centerY, radius + 2, 0, Math.PI * 2);
+                    ctx.arc(centerX, centerY, radius + 10, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
                     ctx.fill();
                     ctx.restore();
 
+                    // --- ФОТО (КРУГ) ---
                     ctx.save();
                     ctx.beginPath();
                     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -354,7 +358,9 @@
                     ctx.restore();
 
                     setUIState('ready', '✅ Готово! Кликни на QR код для скачивания.');
-                    errorEl.textContent = '📐 Размер: 1600×1600, фото: ' + currentPhotoSize + '%';
+                    // --- ИНФОРМАЦИЯ О РАЗМЕРЕ (выводится мелким красным шрифтом внизу)
+                    // errorEl.textContent = '📐 Размер: 1600×1600, фото: ' + currentPhotoSize + '%';
+                    errorEl.textContent = '📐 Размер фото: ' + currentPhotoSize + '%';
                 } else {
                     setUIState('info', '⚠️ QR-код сгенерирован, но фото не загружено.');
                     errorEl.textContent = '📸 Загрузи фото для аватарки.';
@@ -409,7 +415,7 @@
                 }
 
                 var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=1600x1600&data=' + encodeURIComponent(currentUrl) +
-                    '&bgcolor=ffffff&color=000000&margin=0&format=png';
+                    '&bgcolor=ffffff&color=000000&margin=4&format=png&ecc=H';
 
                 var qrImage = new Image();
                 qrImage.crossOrigin = 'anonymous';
@@ -433,4 +439,3 @@
     </script>
 </body>
 </html>
-
