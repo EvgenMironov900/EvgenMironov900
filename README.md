@@ -88,6 +88,8 @@
 
 👉 [Поставить звезду - в правом верхнем углу под основным меню надпись"Star" →](https://github.com/EvgenMironov900/EvgenMironov900)
 
+![Просмотры профиля](https://komarev.com/ghpvc/?username=EvgenMironov900&style=flat-square&color=blue)
+
 ---
 
 ## 📞 Контакты
